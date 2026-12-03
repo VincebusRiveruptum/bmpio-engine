@@ -15,11 +15,11 @@ void _set200pxMode(void)
 
     _setVideoMode13();
 
-    outPortw(CRTC_ADDR, 0x0011);
-    outPortw(SEQU_ADDR, 0x0604);
-    outPortw(CRTC_ADDR, 0xE317);
-    outPortw(CRTC_ADDR, 0x0014);
-    outPortw(SEQU_ADDR, 0x0F02);
+    outpw(CRTC_ADDR, 0x0011);
+    outpw(SEQU_ADDR, 0x0604);
+    outpw(CRTC_ADDR, 0xE317);
+    outpw(CRTC_ADDR, 0x0014);
+    outpw(SEQU_ADDR, 0x0F02);
 
     for (i = 0; i < NUM_PAGES; i++) {
         pageOffsets[i] = (unsigned long)i * PAGE_SIZE;
@@ -39,8 +39,8 @@ static void _setPage(unsigned char page)
 
     start_addr = (unsigned short)pageOffsets[page];
 
-    outPortw(CRTC_ADDR, (unsigned short)(0x0C | (start_addr & 0xFF00)));
-    outPortw(
+    outpw(CRTC_ADDR, (unsigned short)(0x0C | (start_addr & 0xFF00)));
+    outpw(
         CRTC_ADDR,
         (unsigned short)(0x0D | ((start_addr << 8) & 0xFF00))
     );
@@ -61,8 +61,8 @@ void hal_modx_clearScreen(void)
 
 void hal_modx_selectPlane(unsigned char plane)
 {
-    outPortb(SEQU_ADDR, 0x02);
-    outPortb(SEQU_ADDR + 1, (unsigned char)(0x01 << plane));
+    outp(SEQU_ADDR, 0x02);
+    outp(SEQU_ADDR + 1, (unsigned char)(0x01 << plane));
 }
 
 void hal_modx_putPixel(int x, int y, char color)
@@ -108,8 +108,8 @@ void hal_modx_drawRect(
                 offs = (unsigned long)((j << 6) + (j << 4) + (i >> 2));
             }
 
-            outPortb(SEQU_ADDR, 0x02);
-            outPortb(SEQU_ADDR + 1, 0x0F);
+            outp(SEQU_ADDR, 0x02);
+            outp(SEQU_ADDR + 1, 0x0F);
             v_putPixelASM(offs, color);
         }
     }
@@ -134,8 +134,8 @@ void hal_modx_fastFillRect(
     start_x_byte = x1 >> 2;
     page_offs = pageOffsets[nextPage];
 
-    outPortb(SEQU_ADDR, 0x02);
-    outPortb(SEQU_ADDR + 1, 0x0F);
+    outp(SEQU_ADDR, 0x02);
+    outp(SEQU_ADDR + 1, 0x0F);
 
     for (y = y1; y < y2; y++) {
         row_offs = page_offs + (y << 6) + (y << 4) + start_x_byte;

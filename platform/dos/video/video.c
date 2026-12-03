@@ -16,11 +16,12 @@ void hal_vid_setPal(
     unsigned char r,
     unsigned char g,
     unsigned char b
+    
 ) {
-    outPortb(0x3C8, (unsigned char)color);
-    outPortb(0x3C9, r);
-    outPortb(0x3C9, g);
-    outPortb(0x3C9, b);
+    outp(0x3C8, (unsigned char)color);
+    outp(0x3C9, r);
+    outp(0x3C9, g);
+    outp(0x3C9, b);
 }
 
 unsigned char hal_vid_setVideoMode(unsigned char mode, unsigned char show_msg)
