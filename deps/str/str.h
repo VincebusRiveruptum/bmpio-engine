@@ -12,12 +12,13 @@
 #include <conio.h>
 #endif
 
- 
-#define TYPE_INT 0
-#define TYPE_CHAR 1
-#define TYPE_FLOAT 2
-#define TYPE_DOUBLE 3
-#define TYPE_STR 4
+typedef enum ArrayType {
+    TYPE_INT,
+    TYPE_CHAR,
+    TYPE_FLOAT,
+    TYPE_DOUBLE,
+    TYPE_STR
+};
 
 char **strsplit(char *str, const char *separator);
 char *strinv(char *str);

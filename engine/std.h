@@ -14,9 +14,7 @@
 #endif
 
 #ifndef __cplusplus
-typedef unsigned char bool;
-#define true 1
-#define false 0
+typedef enum bool { false, true } bool ;
 #endif
 
 #endif

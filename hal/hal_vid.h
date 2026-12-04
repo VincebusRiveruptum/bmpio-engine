@@ -12,28 +12,6 @@
 
 /* TYPES =================================================================== */
 
-typedef enum VideoModeType {
-    HAL_VID_TEXT,
-    HAL_VID_GRAPH
-} VideoModeType;
-
-typedef enum VideoMode {
-    /* Text */
-    HAL_VID_80X25,
-    HAL_VID_80X43,
-    HAL_VID_80X50,
-    HAL_VID_80X60,
-    HAL_VID_132X25,
-    HAL_VID_132X43,
-    HAL_VID_132X50,
-    HAL_VID_132X60,
-
-    /* Graphics */
-    HAL_VID_MODE13,
-    HAL_VID_MODEX,
-    HAL_VID_MODEY
-} VideoMode;
-
 /* GLOBALS ================================================================= */
 
 extern int hal_vid_currentMode;

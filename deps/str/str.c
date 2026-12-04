@@ -23,13 +23,6 @@
 
 #include "str.h"
 
-// 
-#define TYPE_INT 0
-#define TYPE_CHAR 1
-#define TYPE_FLOAT 2
-#define TYPE_DOUBLE 3
-#define TYPE_STR 4
-
 // Splits string into array of string pointers by a separator
 // This array is null terminated
 char **strsplit(char *str, const char *separator){
