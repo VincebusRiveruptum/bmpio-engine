@@ -1,0 +1,37 @@
+/* DPMI real-mode memory managmenet helpers */
+
+#include "dosmem.h"
+
+int dpmi_dos_alloc(uint16_t paragraphs, uint16_t *seg, uint16_t *sel) {
+    union REGS r;
+    memset(&r, 0, sizeof r);
+    r.w.ax = 0x0100;
+    r.w.bx = paragraphs;
+    int386(0x31, &r, &r);
+    if (r.w.cflag) return 0;
+    *seg = r.w.ax;
+    *sel = r.w.dx;
+    return 1;
+}
+
+void dpmi_dos_free(uint16_t sel) {
+    union REGS r;
+    memset(&r, 0, sizeof r);
+    r.w.ax = 0x0101;
+    r.w.dx = sel;
+    int386(0x31, &r, &r);
+}
+
+int dpmi_real_int(uint8_t intno, RMREGS *rm) {
+    union REGS r;
+    struct SREGS s;
+    segread(&s);                 /* ES = DS (modelo plano) */
+    memset(&r, 0, sizeof r);
+    r.w.ax  = 0x0300;
+    r.h.bl  = intno;
+    r.h.bh  = 0;
+    r.w.cx  = 0;                 /* no copiar nada de la pila */
+    r.x.edi = (uint32_t)rm;      /* ES:EDI -> estructura RMREGS */
+    int386x(0x31, &r, &r, &s);
+    return !r.w.cflag;
+}
