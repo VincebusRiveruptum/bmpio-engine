@@ -35,3 +35,9 @@ int dpmi_real_int(uint8_t intno, RMREGS *rm) {
     int386x(0x31, &r, &r, &s);
     return !r.w.cflag;
 }
+
+/* Converts real mode pointer seg:off to flat pointer  */
+char *rm_ptr(uint32_t segoff) {
+    if (segoff == 0) return "(null)";
+    return (const char *)(((segoff >> 16) << 4) + (segoff & 0xFFFF));
+}

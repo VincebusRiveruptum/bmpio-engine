@@ -18,5 +18,6 @@ typedef struct {
 int dpmi_dos_alloc(uint16_t paragraphs, uint16_t *seg, uint16_t *sel);
 void dpmi_dos_free(uint16_t sel);
 int dpmi_real_int(uint8_t intno, RMREGS *rm);
-
+char *rm_ptr(uint32_t segoff);
 #endif
+

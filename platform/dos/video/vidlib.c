@@ -156,14 +156,18 @@ unsigned short getBufferSize(void){
 /* Retrives current adapter VBE info. */
 int get_vbe_info(void) {
     RMREGS rm;
+    VbeInfoStructure *buf;
+
+    vbe_info = NULL;
 
     if (!vbe_seg && !dpmi_dos_alloc(512 / 16, &vbe_seg, &vbe_sel))
         return 0;
 
-    vbe_info = (VbeInfoStructure *)((uint32_t)vbe_seg << 4);
-    
-    memset(vbe_info, 0, 512);
-    memcpy(vbe_info->signature, "VBE2", 4);   /* pide info extendida VBE 2.0+ */
+    /* DOS/4GW: el primer MB esta mapeado 1:1 en el modelo plano. */
+    buf = (VbeInfoStructure *)((uint32_t)vbe_seg << 4);
+
+    memset(buf, 0, 512);
+    memcpy(buf->signature, "VBE2", 4);   /* pide info extendida VBE 2.0+ */
 
     memset(&rm, 0, sizeof rm);
     rm.eax = 0x4F00;
@@ -172,10 +176,29 @@ int get_vbe_info(void) {
 
     if (!dpmi_real_int(0x10, &rm) ||
         (rm.eax & 0xFFFF) != 0x004F ||
-        memcmp(vbe_info->signature, "VESA", 4) != 0) {
+        memcmp(buf->signature, "VESA", 4) != 0) {
         return 0;                              /* sin soporte VBE */
     }
+
+    vbe_info = buf;                            /* solo publicar si es valido */
     return 1;
+}
+
+void display_vbe_info(void){
+    if(vbe_info == NULL){
+        fprintf(stderr, "No VBE info available yet.\n");
+        return;
+    }
+
+    printf("\nVersion : %u.%u", vbe_info->version >> 8, vbe_info->version & 0xFF);
+    printf("\nOEM : %s", rm_ptr(vbe_info->oem));
+    printf("\nVideo memory : %u KB", (unsigned)vbe_info->video_memory * 64);
+    if (vbe_info->version >= 0x0200) {
+        printf("\nSoftware Rev. : %04X", vbe_info->software_rev);
+        printf("\nVendor : %s", rm_ptr(vbe_info->vendor));
+        printf("\nProduct Name : %s", rm_ptr(vbe_info->product_name));
+        printf("\nProduct Rev. : %s", rm_ptr(vbe_info->product_rev));
+    }
 }
 
 /* ======================================================== */
@@ -233,7 +256,7 @@ int setTextMode(VideoMode videomode, bool clear){
     VIDEO_COLS = regsdata->cols;
     VIDEO_ROWS = regsdata->rows;
 
-    return 0;
+    return 1;
 }
 
 int setGraphicsMode(VideoMode videomode, bool clear){
@@ -267,12 +290,17 @@ void setVideoMode(VideoMode videomode, bool clear){
 #ifdef STANDALONE
 
 int main(){
-    char key;
+    char key = 0;
     int i=0;
     int cflag = 0;
-    _vidTextRegs *current_mode = _get_current_txt_mode();
 
     printf("\nText mode testing routine, by Vincebus Riveruptum. 2026");
+    
+    if (!get_vbe_info())
+        fprintf(stderr, "\nVBE not available.");
+
+    display_vbe_info();
+    
     printf("\nPress any key to cycle text mode...");
     
     while(key != 27 ){ /* ESC*/
@@ -293,7 +321,7 @@ int main(){
         i++;
     }
 
-    setTextMode(current_mode, true);
+    setTextMode(MODE_80X25, true);
 
     printf("\n Test finished.");
 
