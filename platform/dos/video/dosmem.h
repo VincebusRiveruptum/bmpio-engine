@@ -12,7 +12,7 @@
 typedef struct {
     uint32_t edi, esi, ebp, reserved, ebx, edx, ecx, eax;
     uint16_t flags, es, ds, fs, gs, ip, cs, sp, ss;
-} RMREGS;                                   /* 50 bytes, formato DPMI 0x0300 */
+} RMREGS;                                   /* 50 bytes, DPMI 0x0300 format */
 #pragma pack(pop)
 
 int dpmi_dos_alloc(uint16_t paragraphs, uint16_t *seg, uint16_t *sel);

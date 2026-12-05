@@ -25,13 +25,13 @@ void dpmi_dos_free(uint16_t sel) {
 int dpmi_real_int(uint8_t intno, RMREGS *rm) {
     union REGS r;
     struct SREGS s;
-    segread(&s);                 /* ES = DS (modelo plano) */
+    segread(&s);                 /* ES = DS (flat model) */
     memset(&r, 0, sizeof r);
     r.w.ax  = 0x0300;
     r.h.bl  = intno;
     r.h.bh  = 0;
-    r.w.cx  = 0;                 /* no copiar nada de la pila */
-    r.x.edi = (uint32_t)rm;      /* ES:EDI -> estructura RMREGS */
+    r.w.cx  = 0;                 /* do not copy anything from the stack */
+    r.x.edi = (uint32_t)rm;      /* ES:EDI -> RMREGS structure */
     int386x(0x31, &r, &r, &s);
     return !r.w.cflag;
 }

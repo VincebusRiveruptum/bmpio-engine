@@ -3,14 +3,12 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
-#include <math.h>
-#include <time.h>
-#include <ctype.h>
 #include <stdint.h>
-
 #include <dos.h>
+
+#ifdef STANDALONE
 #include <conio.h>
+#endif
 
 #include "dosmem.h"
 
@@ -18,7 +16,12 @@
 typedef enum bool { false, true } bool ;
 #endif
 
-#define _VIDREGS_LEN 8
+#define PAGE_SIZE 16000
+#define NUM_PAGES 3
+#define VID_WIDTH 320
+#define VID_HEIGHT 200
+
+#define _VIDREGS_LEN 10
 
 typedef enum VideoMode {
     MODE_80X25,
@@ -29,6 +32,9 @@ typedef enum VideoMode {
     MODE_132X43,
     MODE_132X50,
     MODE_132X60,
+
+    MODE_13h,
+    MODE_X,
 } VideoMode;
 
 extern char *mode_dict[_VIDREGS_LEN];
@@ -56,10 +62,8 @@ typedef struct {
 	uint32_t product_rev;	/* segment:offset pointer to product revision */
 	char reserved[222];		/* reserved for future expansion */
 	char oem_data[256];		/* OEM BIOSes store their strings in this area */
-} VbeInfoStructure;         /* 512 bytes, layout fijo VBE */
+} VbeInfoStructure;         /* 512 bytes, fixed VBE layout */
 #pragma pack(pop)
-
-extern VbeInfoStructure *vbe_info;
 
 /* CONSTANTS ===========================================================================*/
 /* VGA Regs */
@@ -73,6 +77,25 @@ extern VbeInfoStructure *vbe_info;
 #define CHIPSTECH_ADDR 0x3d6
 #define VIDEO_BUFFER_ADDR 0xB8000
 
+/* GLOBALS ================================================================= */
+
+extern VbeInfoStructure *vbe_info;
+
+extern unsigned short *textmemptr;
+extern unsigned char *graphmemptr;
+
+extern unsigned char VIDEO_COLS;
+extern unsigned char VIDEO_ROWS;
+extern unsigned char currentCursorX;
+extern unsigned char currentCursorY;
+
+extern unsigned char current_mode;
+
+extern bool enable_page_flipping;
+extern unsigned char currentPage;
+extern unsigned char nextPage;
+extern unsigned long pageOffsets[NUM_PAGES];
+
 /* PROTOYPES ===========================================================================*/
 
 int setTextMode(VideoMode textmode, bool clear);
@@ -80,5 +103,52 @@ int setTextMode(VideoMode textmode, bool clear);
 void unProtectCRTC(void);
 unsigned char registerIn(int, char);
 void registerOut(int, char, unsigned char);
+
+int setVideoMode13();
+int setVideoModeX(void);
+void modex_init(void);
+void setPage(unsigned char page);
+void modex_flipPage(void);
+void modex_clearScreen(void);
+void modex_selectPlane(unsigned char plane);
+void modex_putPixel(int x, int y, char color);
+unsigned char modex_getPixel(int x, int y);
+void modex_drawRect(
+    unsigned int x1,
+    unsigned int y1,
+    unsigned int x2,
+    unsigned int y2,
+    unsigned char color
+);
+void modex_fillRect(
+    unsigned int x1,
+    unsigned int y1,
+    unsigned int x2,
+    unsigned int y2,
+    unsigned char color
+);
+void waitVsync(void);
+void setPal(
+    char color,
+    unsigned char r,
+    unsigned char g,
+    unsigned char b
+);
+
+/* TO REFACTOR */
+void _waitVsync_asm(void);
+
+/* Common ASM Pragmas */
+#pragma aux _waitVsync_asm = \
+    "mov dx, 0x3DA" \
+    "v_wait1:" \
+    "in al, dx" \
+    "test al, 0x08" \
+    "jnz v_wait1" \
+    "v_wait2:" \
+    "in al, dx" \
+    "test al, 0x08" \
+    "jz v_wait2" \
+    modify [eax edx];
 
 #endif
